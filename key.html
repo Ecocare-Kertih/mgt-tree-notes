@@ -112,15 +112,68 @@ tr:last-child td { border-bottom: 0; }
   border: 0; border-radius: 999px; padding: .65rem 1rem; font: 700 .9rem var(--font-body); cursor: pointer; text-decoration: none;
   box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 .key-fab { right: calc(16px + env(safe-area-inset-right, 0px)); background: var(--accent); color: var(--surface); }
+.kfab-bar { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 10; display: flex; gap: .5rem; }
+.kfab-bar .key-fab { position: static; }
+.key-fab.side-fab { background: var(--surface); color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.2), inset 0 0 0 1.5px var(--accent); }
 .lang-toggle { left: calc(16px + env(safe-area-inset-left, 0px)); background: var(--surface); color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.2), inset 0 0 0 1.5px var(--accent); padding-left: .8rem; }
 .lang-toggle svg { width: 1.05rem; height: 1.05rem; flex: none; }
 @media (hover: hover) { .lang-toggle:hover { background: var(--accent-soft); } }
+/* Sidebar (build_key.py copies everything from this line to "End sidebar" into key.html): beside the text on wide screens, sliding over the page on phones. */
+:root { --side-w: 16.5rem; }
+.side { box-sizing: border-box; position: fixed; top: 0; bottom: 0; left: 0; z-index: 20; width: var(--side-w); max-width: 85vw; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border-right: 1px solid var(--line); font-size: .9rem; line-height: 1.3;
+  padding: calc(.6rem + env(safe-area-inset-top, 0px)) .6rem calc(5rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 0 .4rem .55rem; }
+.side-title { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+.side-x { min-width: 2.5rem; min-height: 2.5rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 700 1rem var(--font-body); cursor: pointer; }
+.side-x:hover { background: var(--accent-soft); color: var(--accent); }
+.side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.side a { display: flex; align-items: baseline; gap: .5rem; padding: .45rem .55rem; border-radius: .4rem; border-left: 3px solid transparent; color: var(--fg); text-decoration: none; }
+.side a:hover { background: var(--accent-soft); }
+.side a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.side a.true { border-left-color: var(--true-line); }
+.side a.assoc { border-left-color: var(--assoc-line); }
+.side a.intro { border-left-color: var(--intro-line); }
+.side .sn { min-width: 1.3rem; text-align: right; flex: none; font-size: .8rem; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 400; }
+.side .side-sub { margin: .75rem 0 .15rem; padding: 0 .55rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.side .side-out { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.side a:focus-visible, .side-x:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.side-scrim { display: none; }
+@media (max-width: 61.99rem) {
+  .side { transform: translateX(-102%); visibility: hidden; box-shadow: 0 0 24px rgba(0,0,0,.25); transition: transform .25s ease, visibility 0s .25s; }
+  :root.side-open .side { transform: none; visibility: visible; transition: transform .25s ease; }
+  :root.side-open .side-scrim { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.35); }
+  :root.side-open body { overflow: hidden; }
+}
+@media (min-width: 62rem) {
+  body { padding-left: var(--side-w); }
+  :root.side-closed body { padding-left: 0; }
+  :root.side-closed .side { display: none; }
+  :root:not(.side-closed) .lang-toggle { left: calc(var(--side-w) + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .side { transition: none !important; } }
+/* End sidebar */
 </style>
-<script>(function () { var h = location.hash, ja = h === '#ja'; try { ja = ja || (h !== '#en' && localStorage.getItem("mgt-lang") === 'ja'); } catch (e) {} if (ja) document.documentElement.setAttribute('data-mgt-pending', ''); })();</script>
+<script>(function () { var h = location.hash, ja = h === '#ja'; try { ja = ja || (h !== '#en' && localStorage.getItem("mgt-lang") === 'ja'); } catch (e) {} if (ja) document.documentElement.setAttribute('data-mgt-pending', ''); try { if (localStorage.getItem('mgt-side') === 'closed') document.documentElement.classList.add('side-closed'); } catch (e) {} })();</script>
 </head>
 <body>
 <div id="key-root">
 <div class="wrap" lang="en">
+<nav class="side" id="side" aria-label="Contents">
+<div class="side-head"><span class="side-title">Contents</span><button class="side-x" type="button" data-side-toggle aria-label="Close contents">✕</button></div>
+<ol>
+<li><a href="#how-to-use">How to use the key</a></li>
+<li><a href="#the-key">The key</a></li>
+<li><a href="#character-matrix">Character matrix</a></li>
+<li><a href="#check-your-answer">Check your answer</a></li>
+<li><a href="#limits-of-this-guide">Limits of this guide</a></li>
+<li><a href="#glossary">Glossary</a></li>
+<li><a href="#sources-by-plant">Sources by plant</a></li>
+<li><a href="#sources">Sources</a></li>
+<li class="side-out"><a href="index.html#en"><span class="sn">←</span>Tree notes</a></li>
+</ol>
+</nav>
+<div class="side-scrim" data-side-toggle></div>
 <a class="back-link" href="index.html#en">← Tree notes</a>
 <header class="masthead"><p class="kicker">Ecocare Kertih · Mangrove Guided Tour</p><h1>Ecocare Mangrove Trail: Key to the 20 Plants</h1><div class="intro"><p>A guide for identifying the 18 trail plants and the 2 "Around Ecocare" trees <strong>without flowers</strong>, using growth form, roots, bark, leaves and propagules. Two pairs of look-alikes (the two bakau, and Berus and Tumu Merah) are told apart by their propagules. Scientific terms are given in <strong>bold</strong>, with a plain explanation in brackets the first time they appear. All terms are also in the <a href="#glossary">Glossary</a>. Every fact has a source in brackets, listed in full at the end.</p>
 <p>The guide has two tools:</p>
@@ -864,6 +917,21 @@ tr:last-child td { border-bottom: 0; }
 </div>
 <template id="key-ja">
 <div class="wrap" lang="ja">
+<nav class="side" id="side" aria-label="目次">
+<div class="side-head"><span class="side-title">目次</span><button class="side-x" type="button" data-side-toggle aria-label="目次を閉じる">✕</button></div>
+<ol>
+<li><a href="#how-to-use">検索表の使い方</a></li>
+<li><a href="#the-key">検索表</a></li>
+<li><a href="#character-matrix">形質一覧表</a></li>
+<li><a href="#check-your-answer">答えを確かめる</a></li>
+<li><a href="#limits-of-this-guide">この手引きの限界</a></li>
+<li><a href="#glossary">用語集</a></li>
+<li><a href="#sources-by-plant">植物ごとの出典</a></li>
+<li><a href="#sources">出典</a></li>
+<li class="side-out"><a href="index.html#ja"><span class="sn">←</span>樹木ノート</a></li>
+</ol>
+</nav>
+<div class="side-scrim" data-side-toggle></div>
 <a class="back-link" href="index.html#ja">← 樹木ノート</a>
 <header class="masthead"><p class="kicker">Ecocare Kertih · マングローブ・ガイドツアー</p><h1>Ecocare マングローブ・トレイル：20種の検索表</h1><div class="intro"><p>トレイルの18種と「Ecocare 周辺」の2本の木を、<strong>花を使わずに</strong>、生育型、根、樹皮、葉、散布体から見分けるための手引きです。よく似た2組（2種のバカウ、およびブルスとトゥム・メラ）は、散布体で見分けます。専門用語は <strong>太字</strong> で示し、初めて出てくるところで括弧内にやさしい説明をつけました。用語はすべて<a href="#glossary">用語集</a>にもあります。すべての事実に括弧内の出典があり、末尾に一覧があります。</p>
 <p>この手引きには2つの道具があります。</p>
@@ -1606,11 +1674,11 @@ tr:last-child td { border-bottom: 0; }
 </div>
 </template>
 <button class="lang-toggle" id="lang-toggle" type="button" lang="ja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lt-label">日本語</span></button>
-<a class="key-fab" id="key-fab" href="index.html#en" aria-label="Back to the tree notes">← <span class="kf-label">Tree notes</span></a>
+<div class="kfab-bar"><button class="key-fab side-fab" id="side-fab" type="button" data-side-toggle aria-controls="side" aria-expanded="false">Contents</button><a class="key-fab" id="key-fab" href="index.html#en" aria-label="Back to the tree notes">← <span class="kf-label">Tree notes</span></a></div>
 <script>
 
 (function () {
-  var LKEY = "mgt-lang", UI = {"en": {"title": "Ecocare Mangrove Trail: Key to the 20 Plants", "back": "Tree notes", "backLabel": "Back to the tree notes", "name": "English"}, "ja": {"title": "Ecocare マングローブ・トレイル：20種の検索表", "back": "樹木ノート", "backLabel": "樹木ノートに戻る", "name": "日本語"}};
+  var LKEY = "mgt-lang", UI = {"en": {"title": "Ecocare Mangrove Trail: Key to the 20 Plants", "back": "Tree notes", "backLabel": "Back to the tree notes", "name": "English", "contents": "Contents"}, "ja": {"title": "Ecocare マングローブ・トレイル：20種の検索表", "back": "樹木ノート", "backLabel": "樹木ノートに戻る", "name": "日本語", "contents": "目次"}};
   var root = document.documentElement, holder = document.getElementById('key-root');
   var tpl = document.getElementById('key-ja'), toggle = document.getElementById('lang-toggle'), fab = document.getElementById('key-fab');
   var wraps = { en: holder.querySelector('.wrap'), ja: null }, cur = 'en';
@@ -1639,6 +1707,7 @@ tr:last-child td { border-bottom: 0; }
     fab.href = 'index.html#' + cur;
     fab.querySelector('.kf-label').textContent = UI[cur].back;
     fab.setAttribute('aria-label', UI[cur].backLabel);
+    document.getElementById('side-fab').textContent = UI[cur].contents;
     toggle.lang = cur === 'en' ? 'ja' : 'en';
     toggle.querySelector('.lt-label').textContent = UI[cur === 'en' ? 'ja' : 'en'].name;
   }
@@ -1666,6 +1735,75 @@ tr:last-child td { border-bottom: 0; }
     var t = document.getElementById(location.hash.slice(1));
     if (t) setTimeout(function () { t.scrollIntoView(); }, 60);
   }
+  // Sidebar (build_key.py copies everything from this line to "End sidebar" into key.html).
+  // Wide screens: open beside the text unless the reader closed it (remembered on this device). Phones: slides over the page.
+  var sideRoot = document.documentElement, sideTick = false, sidePin = null, sidePinUntil = 0;
+  var sideWide = window.matchMedia ? window.matchMedia('(min-width: 62rem)') : { matches: false };
+  try { if (localStorage.getItem('mgt-side') === 'closed') sideRoot.classList.add('side-closed'); } catch (e) {}
+  function sideIsOpen() { return sideWide.matches ? !sideRoot.classList.contains('side-closed') : sideRoot.classList.contains('side-open'); }
+  function sideSync() {
+    var open = sideIsOpen() ? 'true' : 'false', bs = document.querySelectorAll('[data-side-toggle][aria-controls]');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-expanded', open);
+  }
+  function sideSpy() {
+    sideTick = false;
+    var s = document.getElementById('side');
+    if (!s) return;
+    var links = s.querySelectorAll('a[href^="#"]'), cur = null, first = null, best = -Infinity;
+    for (var i = 0; i < links.length; i++) {
+      var el = document.getElementById(links[i].getAttribute('href').slice(1));
+      if (!el || !el.getClientRects().length) continue;
+      if (!first) first = links[i];
+      var t = el.getBoundingClientRect().top;
+      if (t <= 80 && t >= best) { best = t; cur = links[i]; }
+    }
+    cur = cur || first;
+    // A tapped link stays current while the page moves to it, and at the end of the page, where its section cannot reach the top.
+    if (sidePin && Date.now() < sidePinUntil) cur = s.querySelector('a[href="' + sidePin + '"]') || cur;
+    for (var j = 0; j < links.length; j++) {
+      if (links[j] === cur) links[j].setAttribute('aria-current', 'location'); else links[j].removeAttribute('aria-current');
+    }
+    if (cur && sideIsOpen()) {
+      var y = cur.offsetTop, h = s.clientHeight;
+      if (y < s.scrollTop + 48 || y > s.scrollTop + h - 72) s.scrollTop = y - h / 3;
+    }
+  }
+  function sideSet(open, remember) {
+    if (sideWide.matches) {
+      sideRoot.classList.toggle('side-closed', !open);
+      if (remember) { try { localStorage.setItem('mgt-side', open ? 'open' : 'closed'); } catch (e) {} }
+    } else {
+      sideRoot.classList.toggle('side-open', open);
+    }
+    sideSync(); sideSpy();
+    if (open && !sideWide.matches) {
+      var s = document.getElementById('side'), f = s && (s.querySelector('a[aria-current]') || s.querySelector('a'));
+      if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-side-toggle]');
+    if (t) { sideSet(!sideIsOpen(), true); return; }
+    var a = e.target.closest && e.target.closest('#side a');
+    if (a && a.getAttribute('href').charAt(0) === '#') { sidePin = a.getAttribute('href'); sidePinUntil = Date.now() + 2000; }
+    if (a && !sideWide.matches) sideSet(false);
+    setTimeout(sideSpy, 50);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || sideWide.matches || !sideRoot.classList.contains('side-open')) return;
+    sideSet(false);
+    var b = document.querySelector('[data-side-toggle][aria-controls]');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  });
+  function sideChange() { sideRoot.classList.remove('side-open'); sideSync(); sideSpy(); }
+  if (sideWide.addEventListener) sideWide.addEventListener('change', sideChange); else if (sideWide.addListener) sideWide.addListener(sideChange);
+  window.addEventListener('scroll', function () {
+    if (sidePin && Date.now() < sidePinUntil) sidePinUntil = Date.now() + 2000;
+    if (!sideTick) { sideTick = true; requestAnimationFrame(sideSpy); }
+  }, { passive: true });
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { sidePinUntil = 0; }, { passive: true }); });
+  sideSync(); sideSpy();
+  // End sidebar
 })();
 </script>
 </body>

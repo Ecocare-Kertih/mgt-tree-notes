@@ -205,6 +205,42 @@ body.solo .route, body.solo .tree:not(.active) { display: none; }
 .v-note { color: #f0b49c; }
 body.v-open { overflow: hidden; }
 
+/* Sidebar (build_key.py copies everything from this line to "End sidebar" into key.html): beside the text on wide screens, sliding over the page on phones. */
+:root { --side-w: 16.5rem; }
+.side { box-sizing: border-box; position: fixed; top: 0; bottom: 0; left: 0; z-index: 20; width: var(--side-w); max-width: 85vw; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border-right: 1px solid var(--line); font-size: .9rem; line-height: 1.3;
+  padding: calc(.6rem + env(safe-area-inset-top, 0px)) .6rem calc(5rem + env(safe-area-inset-bottom, 0px)) max(.6rem, env(safe-area-inset-left, 0px)); }
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 0 .4rem .55rem; }
+.side-title { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+.side-x { min-width: 2.5rem; min-height: 2.5rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 700 1rem var(--font-body); cursor: pointer; }
+.side-x:hover { background: var(--accent-soft); color: var(--accent); }
+.side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.side a { display: flex; align-items: baseline; gap: .5rem; padding: .45rem .55rem; border-radius: .4rem; border-left: 3px solid transparent; color: var(--fg); text-decoration: none; }
+.side a:hover { background: var(--accent-soft); }
+.side a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.side a.true { border-left-color: var(--true-line); }
+.side a.assoc { border-left-color: var(--assoc-line); }
+.side a.intro { border-left-color: var(--intro-line); }
+.side .sn { min-width: 1.3rem; text-align: right; flex: none; font-size: .8rem; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 400; }
+.side .side-sub { margin: .75rem 0 .15rem; padding: 0 .55rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.side .side-out { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.side a:focus-visible, .side-x:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.side-scrim { display: none; }
+@media (max-width: 61.99rem) {
+  .side { transform: translateX(-102%); visibility: hidden; box-shadow: 0 0 24px rgba(0,0,0,.25); transition: transform .25s ease, visibility 0s .25s; }
+  :root.side-open .side { transform: none; visibility: visible; transition: transform .25s ease; }
+  :root.side-open .side-scrim { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.35); }
+  :root.side-open body { overflow: hidden; }
+}
+@media (min-width: 62rem) {
+  body { padding-left: var(--side-w); }
+  :root.side-closed body { padding-left: 0; }
+  :root.side-closed .side { display: none; }
+  :root:not(.side-closed) .lang-toggle { left: calc(var(--side-w) + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .side { transition: none !important; } }
+/* End sidebar */
+
 /* Combined page: Japanese mode is set on the root element by the language switch. */
 :root[lang="ja"] { --font-display: "Petrona", "Noto Serif JP", "Hiragino Mincho ProN", Georgia, serif; --font-body: "Atkinson Hyperlegible", "Noto Sans JP", "Hiragino Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
 .wrap[lang="ja"] .skip-tag { letter-spacing: .02em; text-transform: none; white-space: nowrap; }
@@ -224,10 +260,43 @@ body.v-open { overflow: hidden; }
 </head>
 <body>
 
-<script>(function () { var h = location.hash, ja = h === '#ja'; try { ja = ja || (h !== '#en' && localStorage.getItem("mgt-lang") === 'ja'); } catch (e) {} if (ja) document.documentElement.setAttribute('data-mgt-pending', ''); })();</script>
+<script>(function () { var h = location.hash, ja = h === '#ja'; try { ja = ja || (h !== '#en' && localStorage.getItem("mgt-lang") === 'ja'); } catch (e) {} if (ja) document.documentElement.setAttribute('data-mgt-pending', ''); try { if (localStorage.getItem('mgt-side') === 'closed') document.documentElement.classList.add('side-closed'); } catch (e) {} })();</script>
 
 <div id="mgt-lang-root">
 <div class="wrap" lang="en">
+  <nav class="side" id="side" aria-label="Contents">
+    <div class="side-head"><span class="side-title">Contents</span><button class="side-x" type="button" data-side-toggle aria-label="Close contents">✕</button></div>
+    <ol>
+      <li><a href="#route"><span class="sn">↑</span>Trail route</a></li>
+      <li><a class="intro" href="#akasia"><span class="sn">1</span>Akasia</a></li>
+      <li><a class="true" href="#api-api-bulu"><span class="sn">2</span>Api-api Bulu</a></li>
+      <li><a class="true" href="#nyireh-bunga"><span class="sn">3</span>Nyireh Bunga</a></li>
+      <li><a class="true" href="#teruntum-merah"><span class="sn">4</span>Teruntum Merah</a></li>
+      <li><a class="assoc" href="#gambir-laut"><span class="sn">5</span>Gambir Laut</a></li>
+      <li><a class="true" href="#buta-buta"><span class="sn">6</span>Buta-buta</a></li>
+      <li><a class="assoc" href="#tuba-laut"><span class="sn">7</span>Tuba Laut</a></li>
+      <li><a class="assoc" href="#bebaru"><span class="sn">8</span>Bebaru</a></li>
+      <li><a class="true" href="#api-api-putih"><span class="sn">9</span>Api-api Putih</a></li>
+      <li><a class="true" href="#bakau-kurap"><span class="sn">10</span>Bakau Kurap</a></li>
+      <li><a class="true" href="#tengar-merah"><span class="sn">11</span>Tengar Merah</a></li>
+      <li><a class="true" href="#berus"><span class="sn">12</span>Berus</a></li>
+      <li><a class="true" href="#nipah"><span class="sn">13</span>Nipah</a></li>
+      <li><a class="true" href="#bakau-minyak"><span class="sn">14</span>Bakau Minyak</a></li>
+      <li><a class="true" href="#dungun-laut"><span class="sn">15</span>Dungun Laut</a></li>
+      <li><a class="assoc" href="#pandan-laut"><span class="sn">16</span>Pandan Laut</a></li>
+      <li><a class="true" href="#perepat"><span class="sn">17</span>Perepat</a></li>
+      <li><a class="true" href="#tumu-merah"><span class="sn">18</span>Tumu Merah</a></li>
+      <li class="side-sub">Around Ecocare</li>
+      <li><a class="true" href="#bakau-lilin"><span class="sn">i</span>Bakau Lilin</a></li>
+      <li><a class="assoc" href="#ketapang"><span class="sn">ii</span>Ketapang</a></li>
+      <li class="side-sub">Whole tour</li>
+      <li><a href="#tour-tips"><span class="sn">+</span>Big picture, safety, quiz</a></li>
+      <li><a href="#sources"><span class="sn">?</span>Claims to check, sources</a></li>
+      <li><a href="#photo-credits"><span class="sn">©</span>Photo credits</a></li>
+      <li class="side-out"><a href="key.html#en"><span class="sn">→</span>Identification key</a></li>
+    </ol>
+  </nav>
+  <div class="side-scrim" data-side-toggle></div>
   <header class="masthead">
     <p class="kicker">Ecocare Kertih · Mangrove Guided Tour</p>
     <h1>MGT Tree Notes</h1>
@@ -2036,6 +2105,40 @@ body.v-open { overflow: hidden; }
 
 <template id="mgt-ja">
 <div class="wrap" lang="ja">
+  <nav class="side" id="side" aria-label="目次">
+    <div class="side-head"><span class="side-title">目次</span><button class="side-x" type="button" data-side-toggle aria-label="目次を閉じる">✕</button></div>
+    <ol>
+      <li><a href="#route"><span class="sn">↑</span>トレイルのルート</a></li>
+      <li><a href="#malay-memo"><span class="sn">あ</span>マレー語学習メモ</a></li>
+      <li><a class="intro" href="#akasia"><span class="sn">1</span>アカシア</a></li>
+      <li><a class="true" href="#api-api-bulu"><span class="sn">2</span>アピアピ・ブル</a></li>
+      <li><a class="true" href="#nyireh-bunga"><span class="sn">3</span>ニレ・ブンガ</a></li>
+      <li><a class="true" href="#teruntum-merah"><span class="sn">4</span>トゥルントゥム・メラ</a></li>
+      <li><a class="assoc" href="#gambir-laut"><span class="sn">5</span>ガンビル・ラウト</a></li>
+      <li><a class="true" href="#buta-buta"><span class="sn">6</span>ブタブタ</a></li>
+      <li><a class="assoc" href="#tuba-laut"><span class="sn">7</span>トゥバ・ラウト</a></li>
+      <li><a class="assoc" href="#bebaru"><span class="sn">8</span>ブバル</a></li>
+      <li><a class="true" href="#api-api-putih"><span class="sn">9</span>アピアピ・プティ</a></li>
+      <li><a class="true" href="#bakau-kurap"><span class="sn">10</span>バカウ・クラップ</a></li>
+      <li><a class="true" href="#tengar-merah"><span class="sn">11</span>トゥンガル・メラ</a></li>
+      <li><a class="true" href="#berus"><span class="sn">12</span>ブルス</a></li>
+      <li><a class="true" href="#nipah"><span class="sn">13</span>ニパ</a></li>
+      <li><a class="true" href="#bakau-minyak"><span class="sn">14</span>バカウ・ミニャッ</a></li>
+      <li><a class="true" href="#dungun-laut"><span class="sn">15</span>ドゥングン・ラウト</a></li>
+      <li><a class="assoc" href="#pandan-laut"><span class="sn">16</span>パンダン・ラウト</a></li>
+      <li><a class="true" href="#perepat"><span class="sn">17</span>プルパット</a></li>
+      <li><a class="true" href="#tumu-merah"><span class="sn">18</span>トゥム・メラ</a></li>
+      <li class="side-sub">Ecocare 周辺</li>
+      <li><a class="true" href="#bakau-lilin"><span class="sn">i</span>バカウ・リリン</a></li>
+      <li><a class="assoc" href="#ketapang"><span class="sn">ii</span>クタパン</a></li>
+      <li class="side-sub">ツアー全体</li>
+      <li><a href="#bonus"><span class="sn">+</span>全体のポイント・安全・クイズ</a></li>
+      <li><a href="#sources"><span class="sn">?</span>確かめたい主張・出典</a></li>
+      <li><a href="#photo-credits"><span class="sn">©</span>写真のクレジット</a></li>
+      <li class="side-out"><a href="key.html#ja"><span class="sn">→</span>検索表</a></li>
+    </ol>
+  </nav>
+  <div class="side-scrim" data-side-toggle></div>
   <header class="masthead">
     <p class="kicker">Ecocare Kertih · マングローブ・ガイドツアー</p>
     <h1>MGT 樹木ノート</h1>
@@ -3909,7 +4012,7 @@ body.v-open { overflow: hidden; }
 </div>
 </template>
 
-<div class="fab-bar"><button class="to-top" id="to-top" type="button">Trail route</button><button class="to-top next" id="next" type="button" aria-label="Next section">Next ↓</button></div>
+<div class="fab-bar"><button class="to-top" id="to-top" type="button" data-side-toggle aria-controls="side" aria-expanded="false">Trail route</button><button class="to-top next" id="next" type="button" aria-label="Next section">Next ↓</button></div>
 <button class="lang-toggle" id="lang-toggle" type="button" lang="ja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lt-label">日本語</span></button>
 
 <dialog class="viewer" id="viewer" aria-label="Photo viewer">
@@ -3977,7 +4080,6 @@ body.v-open { overflow: hidden; }
     e.preventDefault();
     go(a.getAttribute('href').slice(1));
   });
-  document.getElementById('to-top').addEventListener('click', function () { go('route'); });
   function stops() {
     return Array.prototype.filter.call(document.querySelectorAll('.tree, h3.kids-label'), function (e) {
       return e.getClientRects().length > 0;
@@ -4054,6 +4156,75 @@ body.v-open { overflow: hidden; }
   window.addEventListener('popstate', function () {
     if (viewer.open) { vPushed = false; viewer.close(); }
   });
+  // Sidebar (build_key.py copies everything from this line to "End sidebar" into key.html).
+  // Wide screens: open beside the text unless the reader closed it (remembered on this device). Phones: slides over the page.
+  var sideRoot = document.documentElement, sideTick = false, sidePin = null, sidePinUntil = 0;
+  var sideWide = window.matchMedia ? window.matchMedia('(min-width: 62rem)') : { matches: false };
+  try { if (localStorage.getItem('mgt-side') === 'closed') sideRoot.classList.add('side-closed'); } catch (e) {}
+  function sideIsOpen() { return sideWide.matches ? !sideRoot.classList.contains('side-closed') : sideRoot.classList.contains('side-open'); }
+  function sideSync() {
+    var open = sideIsOpen() ? 'true' : 'false', bs = document.querySelectorAll('[data-side-toggle][aria-controls]');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-expanded', open);
+  }
+  function sideSpy() {
+    sideTick = false;
+    var s = document.getElementById('side');
+    if (!s) return;
+    var links = s.querySelectorAll('a[href^="#"]'), cur = null, first = null, best = -Infinity;
+    for (var i = 0; i < links.length; i++) {
+      var el = document.getElementById(links[i].getAttribute('href').slice(1));
+      if (!el || !el.getClientRects().length) continue;
+      if (!first) first = links[i];
+      var t = el.getBoundingClientRect().top;
+      if (t <= 80 && t >= best) { best = t; cur = links[i]; }
+    }
+    cur = cur || first;
+    // A tapped link stays current while the page moves to it, and at the end of the page, where its section cannot reach the top.
+    if (sidePin && Date.now() < sidePinUntil) cur = s.querySelector('a[href="' + sidePin + '"]') || cur;
+    for (var j = 0; j < links.length; j++) {
+      if (links[j] === cur) links[j].setAttribute('aria-current', 'location'); else links[j].removeAttribute('aria-current');
+    }
+    if (cur && sideIsOpen()) {
+      var y = cur.offsetTop, h = s.clientHeight;
+      if (y < s.scrollTop + 48 || y > s.scrollTop + h - 72) s.scrollTop = y - h / 3;
+    }
+  }
+  function sideSet(open, remember) {
+    if (sideWide.matches) {
+      sideRoot.classList.toggle('side-closed', !open);
+      if (remember) { try { localStorage.setItem('mgt-side', open ? 'open' : 'closed'); } catch (e) {} }
+    } else {
+      sideRoot.classList.toggle('side-open', open);
+    }
+    sideSync(); sideSpy();
+    if (open && !sideWide.matches) {
+      var s = document.getElementById('side'), f = s && (s.querySelector('a[aria-current]') || s.querySelector('a'));
+      if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-side-toggle]');
+    if (t) { sideSet(!sideIsOpen(), true); return; }
+    var a = e.target.closest && e.target.closest('#side a');
+    if (a && a.getAttribute('href').charAt(0) === '#') { sidePin = a.getAttribute('href'); sidePinUntil = Date.now() + 2000; }
+    if (a && !sideWide.matches) sideSet(false);
+    setTimeout(sideSpy, 50);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || sideWide.matches || !sideRoot.classList.contains('side-open')) return;
+    sideSet(false);
+    var b = document.querySelector('[data-side-toggle][aria-controls]');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  });
+  function sideChange() { sideRoot.classList.remove('side-open'); sideSync(); sideSpy(); }
+  if (sideWide.addEventListener) sideWide.addEventListener('change', sideChange); else if (sideWide.addListener) sideWide.addListener(sideChange);
+  window.addEventListener('scroll', function () {
+    if (sidePin && Date.now() < sidePinUntil) sidePinUntil = Date.now() + 2000;
+    if (!sideTick) { sideTick = true; requestAnimationFrame(sideSpy); }
+  }, { passive: true });
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { sidePinUntil = 0; }, { passive: true }); });
+  sideSync(); sideSpy();
+  // End sidebar
   // Language switch: English unless this device chose Japanese before. Only one language is in the page at a
   // time (the other waits in a <template>), so ids match and the reader keeps their place when switching.
   var LKEY = "mgt-lang", UI = {"en": {"toTop": "Trail route", "nextLabel": "Next section", "next": "Next ↓", "viewer": "Photo viewer", "close": "Close photo", "prev": "Previous photo", "nextPhoto": "Next photo", "name": "English"}, "ja": {"toTop": "ルートへ", "nextLabel": "次のセクションへ", "next": "次へ ↓", "viewer": "写真ビューア", "close": "写真を閉じる", "prev": "前の写真", "nextPhoto": "次の写真", "name": "日本語"}}, SAME = {"en": {"bonus": "tour-tips", "malay-memo": "route"}, "ja": {"tour-tips": "bonus"}};
